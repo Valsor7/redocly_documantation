@@ -12,11 +12,11 @@ paths:
   /:
     get:
       summary: Root endpoint
-      description: Returns a simple greeting from the server.
+      description: Checks if the API is running and returns a greeting.
       operationId: getHello
       responses:
         '200':
-          description: A greeting message
+          description: Successful response indicating the API is operational.
           content:
             text/plain:
               schema:
@@ -26,26 +26,26 @@ paths:
   /users:
     get:
       summary: Get all users
-      description: Retrieve a list of users, with optional filtering by role and active status.
+      description: Retrieves a list of all user accounts, with optional filtering capabilities.
       operationId: findAllUsers
       parameters:
         - name: role
           in: query
-          description: Filter users by their role (admin or user)
+          description: Filters users by their assigned role (e.g., 'admin', 'user').
           required: false
           schema:
             type: string
             enum: [admin, user]
         - name: isActive
           in: query
-          description: Filter users by whether their account is active (true/false)
+          description: Filters users by their account's active status ('true' or 'false').
           required: false
           schema:
             type: string
             enum: ['true', 'false']
       responses:
         '200':
-          description: Successfully retrieved user list
+          description: Successfully retrieved a list of user accounts.
           content:
             application/json:
               schema:
@@ -76,9 +76,10 @@ paths:
 
     post:
       summary: Create a user
-      description: Create a new user with the provided details. The system generates a UUID and sets a creation timestamp.
+      description: Creates a new user account with the provided details. A unique ID and creation timestamp are automatically generated.
       operationId: createUser
       requestBody:
+        description: The user data to create.
         required: true
         content:
           application/json:
@@ -86,40 +87,34 @@ paths:
               $ref: '#/components/schemas/CreateUserDto'
       responses:
         '201':
-          description: User successfully created
+          description: User account successfully created.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '400':
-          description: Validation error or bad request format
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
 
   /users/{id}:
     get:
       summary: Get user by ID
-      description: Retrieve details of a specific user using their UUID.
+      description: Retrieves the detailed profile information for a single user by their unique ID.
       operationId: findOneUser
       parameters:
         - name: id
           in: path
-          description: The UUID of the user to retrieve
+          description: The unique identifier (UUID) of the user to retrieve.
           required: true
           schema:
             type: string
             format: uuid
       responses:
         '200':
-          description: Successfully retrieved user details
+          description: Successfully retrieved the user's details.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
         '404':
-          description: User with the specified ID was not found
+          description: The user with the provided ID was not found.
           content:
             application/json:
               schema:
@@ -127,17 +122,18 @@ paths:
 
     put:
       summary: Update a user
-      description: Modify the properties of an existing user. Only the fields provided in the body will be updated.
+      description: Updates an existing user's profile information. Only the fields included in the request body will be modified.
       operationId: updateUser
       parameters:
         - name: id
           in: path
-          description: The UUID of the user to update
+          description: The unique identifier (UUID) of the user to update.
           required: true
           schema:
             type: string
             format: uuid
       requestBody:
+        description: The user data to update.
         required: true
         content:
           application/json:
@@ -145,19 +141,13 @@ paths:
               $ref: '#/components/schemas/UpdateUserDto'
       responses:
         '200':
-          description: User successfully updated
+          description: User account successfully updated.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '400':
-          description: Validation error or bad request format
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
         '404':
-          description: User with the specified ID was not found
+          description: The user with the provided ID was not found.
           content:
             application/json:
               schema:
@@ -165,19 +155,19 @@ paths:
 
     delete:
       summary: Delete a user
-      description: Remove a user from the in-memory database by their UUID.
+      description: Deletes a user account from the system by their unique ID.
       operationId: removeUser
       parameters:
         - name: id
           in: path
-          description: The UUID of the user to delete
+          description: The unique identifier (UUID) of the user to delete.
           required: true
           schema:
             type: string
             format: uuid
       responses:
         '200':
-          description: User successfully deleted
+          description: User account successfully deleted.
           content:
             application/json:
               schema:
@@ -189,7 +179,7 @@ paths:
                   deletedUser:
                     $ref: '#/components/schemas/User'
         '404':
-          description: User with the specified ID was not found
+          description: The user with the provided ID was not found.
           content:
             application/json:
               schema:
