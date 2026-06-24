@@ -22,8 +22,6 @@ If database persistence is needed in the future, a repository layer using an ORM
 * `role`: Must be exactly `'admin'` or `'user'`.
 * `isActive` (optional): Must be a boolean (`true`/`false`).
 
-Any invalid payloads result in a `400 Bad Request` containing an array of specific validation error messages.
-
 ---
 
 ### Q3: Why are extra fields in my request body ignored by the server?

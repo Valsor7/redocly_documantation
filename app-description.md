@@ -51,7 +51,7 @@ The application starts from `src/main.ts`. It registers a global `ValidationPipe
 ### 2. The Users Controller (`users.controller.ts`)
 The `UsersController` acts as the routing layer. It defines 5 HTTP operations:
 - `POST /users` - Invokes creation logic using a `CreateUserDto` payload.
-- `GET /users` - Retrieves users and maps string query parameters (`isActive` as `"true"`/`"false"`) to boolean parameters, passing them to the service.
+- `GET /users` - Retrieves users, supporting optional query parameters: `isActive` (boolean, automatically transformed from 'true'/'false' strings in URL), and `role` (string, accepted values: 'admin' or 'user').
 - `GET /users/:id` - Retrieves a user by their UUID.
 - `PUT /users/:id` - Modifies a user using an `UpdateUserDto` payload.
 - `DELETE /users/:id` - Removes a user and outputs a message alongside the deleted record.

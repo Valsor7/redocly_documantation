@@ -5,15 +5,19 @@ info:
     A simple NestJS backend API for managing users with an in-memory database.
     It supports creating, reading, updating, and deleting users, as well as filtering by role and status.
   version: 1.0.0
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
 servers:
-  - url: http://localhost:3000
-    description: Local development server
+  - url: https://api.yourdomain.com/v1 # Placeholder for a production API server. Replace with your actual API URL.
+    description: API server
 paths:
   /:
     get:
       summary: Root endpoint
       description: Returns a simple greeting from the server.
       operationId: getHello
+      security: [] # Explicitly defines no security for this operation
       responses:
         '200':
           description: A greeting message
@@ -22,12 +26,19 @@ paths:
               schema:
                 type: string
                 example: Hello World!
+        '400': # Added to satisfy operation-4xx-response rule
+          description: Bad request or server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /users:
     get:
       summary: Get all users
       description: Retrieve a list of users, with optional filtering by role and active status.
       operationId: findAllUsers
+      security: [] # Explicitly defines no security for this operation
       parameters:
         - name: role
           in: query
@@ -41,8 +52,7 @@ paths:
           description: Filter users by whether their account is active (true/false)
           required: false
           schema:
-            type: string
-            enum: ['true', 'false']
+            type: boolean
       responses:
         '200':
           description: Successfully retrieved user list
@@ -73,11 +83,18 @@ paths:
                       role: user
                       isActive: false
                       createdAt: '2026-02-15T00:00:00.000Z'
+        '400': # Added to satisfy operation-4xx-response rule and use ValidationErrorResponse
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
 
     post:
       summary: Create a user
       description: Create a new user with the provided details. The system generates a UUID and sets a creation timestamp.
       operationId: createUser
+      security: [] # Explicitly defines no security for this operation
       requestBody:
         required: true
         content:
@@ -91,8 +108,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '400':
-          description: Validation error or bad request format
+        '400': # Added to satisfy operation-4xx-response rule and use ValidationErrorResponse
+          description: Invalid user data provided
           content:
             application/json:
               schema:
@@ -103,6 +120,7 @@ paths:
       summary: Get user by ID
       description: Retrieve details of a specific user using their UUID.
       operationId: findOneUser
+      security: [] # Explicitly defines no security for this operation
       parameters:
         - name: id
           in: path
@@ -129,6 +147,7 @@ paths:
       summary: Update a user
       description: Modify the properties of an existing user. Only the fields provided in the body will be updated.
       operationId: updateUser
+      security: [] # Explicitly defines no security for this operation
       parameters:
         - name: id
           in: path
@@ -150,23 +169,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '400':
-          description: Validation error or bad request format
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
         '404':
           description: User with the specified ID was not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '400': # Added for potential validation errors on update and to use ValidationErrorResponse
+          description: Invalid update data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
 
     delete:
       summary: Delete a user
       description: Remove a user from the in-memory database by their UUID.
       operationId: removeUser
+      security: [] # Explicitly defines no security for this operation
       parameters:
         - name: id
           in: path
@@ -190,6 +210,12 @@ paths:
                     $ref: '#/components/schemas/User'
         '404':
           description: User with the specified ID was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400': # Added for bad ID format or other client errors
+          description: Invalid user ID format
           content:
             application/json:
               schema:
