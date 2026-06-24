@@ -5,15 +5,21 @@ info:
     A simple NestJS backend API for managing users with an in-memory database.
     It supports creating, reading, updating, and deleting users, as well as filtering by role and status.
   version: 1.0.0
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
 servers:
-  - url: http://localhost:3000
-    description: Local development server
+  - url: https://api.example.com/v1
+    description: Primary API server
+security:
+  - bearerAuth: []
 paths:
   /:
     get:
       summary: Root endpoint
       description: Returns a simple greeting from the server.
       operationId: getHello
+      security: []
       responses:
         '200':
           description: A greeting message
@@ -22,6 +28,12 @@ paths:
               schema:
                 type: string
                 example: Hello World!
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /users:
     get:
@@ -73,6 +85,18 @@ paths:
                       role: user
                       isActive: false
                       createdAt: '2026-02-15T00:00:00.000Z'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
     post:
       summary: Create a user
@@ -92,11 +116,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Validation error or bad request format
+          description: Bad Request (e.g., validation errors)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (e.g., user with same email/username already exists)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /users/{id}:
     get:
@@ -118,6 +154,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: User with the specified ID was not found
           content:
@@ -151,11 +193,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Validation error or bad request format
+          description: Bad Request (e.g., validation errors)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: User with the specified ID was not found
           content:
@@ -188,6 +236,12 @@ paths:
                     example: User with ID "e2079bb1-e328-4ef6-81cf-22c60824ff6a" successfully deleted
                   deletedUser:
                     $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: User with the specified ID was not found
           content:
@@ -196,6 +250,11 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     User:
       type: object
@@ -358,9 +417,7 @@ components:
           type: array
           items:
             type: string
-          example:
-            - email must be an email
-            - role must be one of the following values: admin, user
+          example: ['email must be an email', 'role must be one of the following values: admin, user']
         error:
           type: string
           example: Bad Request
