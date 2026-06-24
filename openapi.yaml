@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: NestJS User Management API
+  description: |
+    A simple NestJS backend API for managing users with an in-memory database.
+    It supports creating, reading, updating, and deleting users, as well as filtering by role and status.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+paths:
+  /:
+    get:
+      summary: Root endpoint
+      description: Returns a simple greeting from the server.
+      operationId: getHello
+      responses:
+        '200':
+          description: A greeting message
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Hello World!
+
+  /users:
+    get:
+      summary: Get all users
+      description: Retrieve a list of users, with optional filtering by role and active status.
+      operationId: findAllUsers
+      parameters:
+        - name: role
+          in: query
+          description: Filter users by their role (admin or user)
+          required: false
+          schema:
+            type: string
+            enum: [admin, user]
+        - name: isActive
+          in: query
+          description: Filter users by whether their account is active (true/false)
+          required: false
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: Successfully retrieved user list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+              examples:
+                success:
+                  value:
+                    - id: e2079bb1-e328-4ef6-81cf-22c60824ff6a
+                      username: johndoe
+                      email: john.doe@example.com
+                      firstName: John
+                      lastName: Doe
+                      age: 30
+                      role: admin
+                      isActive: true
+                      createdAt: '2026-01-01T00:00:00.000Z'
+                    - id: 8cb3897b-4022-4467-8898-bf8eb300c01a
+                      username: janesmith
+                      email: jane.smith@example.com
+                      firstName: Jane
+                      lastName: Smith
+                      age: 25
+                      role: user
+                      isActive: false
+                      createdAt: '2026-02-15T00:00:00.000Z'
+
+    post:
+      summary: Create a user
+      description: Create a new user with the provided details. The system generates a UUID and sets a creation timestamp.
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserDto'
+      responses:
+        '201':
+          description: User successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Validation error or bad request format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+  /users/{id}:
+    get:
+      summary: Get user by ID
+      description: Retrieve details of a specific user using their UUID.
+      operationId: findOneUser
+      parameters:
+        - name: id
+          in: path
+          description: The UUID of the user to retrieve
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successfully retrieved user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User with the specified ID was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Update a user
+      description: Modify the properties of an existing user. Only the fields provided in the body will be updated.
+      operationId: updateUser
+      parameters:
+        - name: id
+          in: path
+          description: The UUID of the user to update
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserDto'
+      responses:
+        '200':
+          description: User successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Validation error or bad request format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '404':
+          description: User with the specified ID was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Delete a user
+      description: Remove a user from the in-memory database by their UUID.
+      operationId: removeUser
+      parameters:
+        - name: id
+          in: path
+          description: The UUID of the user to delete
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User successfully deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: User with ID "e2079bb1-e328-4ef6-81cf-22c60824ff6a" successfully deleted
+                  deletedUser:
+                    $ref: '#/components/schemas/User'
+        '404':
+          description: User with the specified ID was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - username
+        - email
+        - firstName
+        - lastName
+        - age
+        - role
+        - isActive
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique auto-generated identifier (UUID v4)
+          example: e2079bb1-e328-4ef6-81cf-22c60824ff6a
+        username:
+          type: string
+          description: Unique user login name
+          example: johndoe
+        email:
+          type: string
+          format: email
+          description: User email address
+          example: john.doe@example.com
+        firstName:
+          type: string
+          description: Given name of the user
+          example: John
+        lastName:
+          type: string
+          description: Family name of the user
+          example: Doe
+        age:
+          type: integer
+          minimum: 0
+          description: User age in years
+          example: 30
+        role:
+          type: string
+          enum: [admin, user]
+          description: Access control role within the system
+          example: admin
+        isActive:
+          type: boolean
+          description: Active status of the user's account
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp of when the user account was created
+          example: '2026-01-01T00:00:00.000Z'
+
+    CreateUserDto:
+      type: object
+      required:
+        - username
+        - email
+        - firstName
+        - lastName
+        - age
+        - role
+      properties:
+        username:
+          type: string
+          description: Unique user login name
+          example: johndoe
+        email:
+          type: string
+          format: email
+          description: User email address
+          example: john.doe@example.com
+        firstName:
+          type: string
+          description: Given name of the user
+          example: John
+        lastName:
+          type: string
+          description: Family name of the user
+          example: Doe
+        age:
+          type: integer
+          minimum: 0
+          description: User age in years
+          example: 30
+        role:
+          type: string
+          enum: [admin, user]
+          description: Access control role within the system
+          example: admin
+        isActive:
+          type: boolean
+          description: Active status of the user (defaults to true if omitted)
+          example: true
+          default: true
+
+    UpdateUserDto:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Unique user login name
+          example: johndoe
+        email:
+          type: string
+          format: email
+          description: User email address
+          example: john.doe@example.com
+        firstName:
+          type: string
+          description: Given name of the user
+          example: John
+        lastName:
+          type: string
+          description: Family name of the user
+          example: Doe
+        age:
+          type: integer
+          minimum: 0
+          description: User age in years
+          example: 30
+        role:
+          type: string
+          enum: [admin, user]
+          description: Access control role within the system
+          example: admin
+        isActive:
+          type: boolean
+          description: Active status of the user
+          example: true
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+        - error
+        - statusCode
+      properties:
+        message:
+          type: string
+          example: User with ID "e2079bb1-e328-4ef6-81cf-22c60824ff6a" not found
+        error:
+          type: string
+          example: Not Found
+        statusCode:
+          type: integer
+          example: 404
+
+    ValidationErrorResponse:
+      type: object
+      required:
+        - message
+        - error
+        - statusCode
+      properties:
+        message:
+          type: array
+          items:
+            type: string
+          example:
+            - email must be an email
+            - role must be one of the following values: admin, user
+        error:
+          type: string
+          example: Bad Request
+        statusCode:
+          type: integer
+          example: 400
