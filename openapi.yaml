@@ -5,9 +5,12 @@ info:
     A simple NestJS backend API for managing users with an in-memory database.
     It supports creating, reading, updating, and deleting users, as well as filtering by role and status.
   version: 1.0.0
+  license:
+    name: MIT
+    url: https://spdx.org/licenses/MIT.html
 servers:
-  - url: http://localhost:3000
-    description: Local development server
+  - url: https://api.yourdomain.com/v1
+    description: Production server
 paths:
   /:
     get:
@@ -22,6 +25,12 @@ paths:
               schema:
                 type: string
                 example: Hello World!
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /users:
     get:
@@ -73,6 +82,18 @@ paths:
                       role: user
                       isActive: false
                       createdAt: '2026-02-15T00:00:00.000Z'
+        '400':
+          description: Bad Request (e.g., invalid query parameters)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
     post:
       summary: Create a user
@@ -92,11 +113,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Validation error or bad request format
+          description: Bad Request (e.g., validation errors)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /users/{id}:
     get:
@@ -120,6 +147,12 @@ paths:
                 $ref: '#/components/schemas/User'
         '404':
           description: User with the specified ID was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal Server Error
           content:
             application/json:
               schema:
@@ -151,13 +184,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Validation error or bad request format
+          description: Bad Request (e.g., validation errors)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
         '404':
           description: User with the specified ID was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal Server Error
           content:
             application/json:
               schema:
@@ -194,8 +233,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+security:
+  - BearerAuth: []
 
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     User:
       type: object
@@ -359,8 +412,9 @@ components:
           items:
             type: string
           example:
-            - email must be an email
-            - role must be one of the following values: admin, user
+            value:
+              - email must be an email
+              - role must be one of the following values: admin, user
         error:
           type: string
           example: Bad Request
